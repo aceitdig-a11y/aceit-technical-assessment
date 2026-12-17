@@ -10,7 +10,7 @@ async function patchGrade(job:any,values:any){const q="assessment_grading_result
 async function gradeOne(submission:string|null){
  const job=await rpc("assessment_claim_grade",{p_submission:submission});if(!job)return {status:"no_pending_job"};
  try{
-  const apiKey=Deno.env.get("OPENAI_API_KEY");if(!apiKey)throw Error("missing_api_key");
+  const apiKey=Deno.env.get("OPENAI_API_KEY")||Deno.env.get("Aceit Assessment Grading");if(!apiKey)throw Error("missing_api_key");
   const rubric=job.rubric;
   if(!Array.isArray(rubric)||rubric.length!==7||rubric.reduce((n:number,r:any)=>n+r.weight,0)!==100)throw Error("rubric_invalid");
   const scopes=["design","code","code","code","integration","integration","documentation"];
