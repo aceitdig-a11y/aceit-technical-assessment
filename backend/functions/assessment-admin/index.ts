@@ -38,11 +38,11 @@ Deno.serve(async req=>{
    }
    return reply({error:"Invalid action"},400);
   }
-  const [candidates,assessments,invitations,sessions,submissions,grades,dimensions,answer_keys]=await Promise.all([
+  const [candidates,assessments,invitations,sessions,submissions,grades,dimensions,answer_keys,email_logs]=await Promise.all([
   db("assessment_candidates?select=id,full_name,email,created_at&order=created_at.desc"),db("assessments?select=id,title,duration_minutes,is_active"),
-  db("assessment_invitations?select=id,candidate_id,assessment_id,used_at,revoked_at,expires_at"),db("assessment_sessions?select=id,invitation_id,started_at,deadline_at,finalized_at,status"),
+  db("assessment_invitations?select=id,candidate_id,assessment_id,used_at,revoked_at,expires_at,last_issued_at,first_accessed_at,last_accessed_at"),db("assessment_sessions?select=id,invitation_id,started_at,deadline_at,finalized_at,status"),
   db("assessment_submissions?select=id,session_id,answers,repository_url,submitted_at"),db("assessment_grading_results?select=id,submission_id,proposed_scores,keyword_evidence,semantic_feedback,total_proposed,final_score,grading_status,reviewer_notes,attempts"),
-  db("assessment_dimensions?select=id,assessment_id,ordinal,label,weight&order=ordinal"),db("assessment_answer_keys?select=dimension_id,expected_evidence,keywords")]);
-  return reply({candidates,assessments,invitations,sessions,submissions,grades,dimensions,answer_keys});
+  db("assessment_dimensions?select=id,assessment_id,ordinal,label,weight&order=ordinal"),db("assessment_answer_keys?select=dimension_id,expected_evidence,keywords"),db("assessment_email_logs?select=invitation_id,status,template,created_at&order=created_at.desc")]);
+  return reply({candidates,assessments,invitations,sessions,submissions,grades,dimensions,answer_keys,email_logs});
  }catch{return reply({error:"Request failed. Check assessment status and try again."},500)}
 });
